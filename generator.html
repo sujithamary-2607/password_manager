@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Generator - Secure Password</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #10b981;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --gray: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1rem 0;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            text-decoration: none;
+            color: var(--light);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        .user-menu {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--light);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 120px 0 50px;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .page-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-subtitle {
+            color: var(--gray);
+            font-size: 1.1rem;
+        }
+
+        /* Generator Container */
+        .generator-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .generator-settings {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+        }
+
+        .generator-preview {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            color: var(--primary);
+        }
+
+        .setting-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .setting-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .setting-label span {
+            font-weight: 500;
+            color: var(--light);
+        }
+
+        .setting-value {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            background: var(--primary);
+            border-radius: 50%;
+            cursor: pointer;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .checkbox-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-item label {
+            color: var(--light);
+            cursor: pointer;
+        }
+
+        .password-display {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .password-text {
+            font-family: 'Courier New', monospace;
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--light);
+            margin-bottom: 1rem;
+            word-break: break-all;
+        }
+
+        .strength-meter {
+            margin-bottom: 2rem;
+        }
+
+        .strength-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .strength-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .strength-very-weak { background: #ef4444; width: 20%; }
+        .strength-weak { background: #f59e0b; width: 40%; }
+        .strength-moderate { background: #eab308; width: 60%; }
+        .strength-strong { background: #10b981; width: 80%; }
+        .strength-very-strong { background: #22c55e; width: 100%; }
+
+        .preview-actions {
+            display: flex;
+            gap: 1rem;
+            margin-top: auto;
+        }
+
+        .preview-actions .btn {
+            flex: 1;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-left: 4px solid var(--primary);
+            border-radius: 12px;
+            padding: 1rem 1.5rem;
+            color: var(--light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            border-left-color: var(--secondary);
+        }
+
+        @media (max-width: 768px) {
+            .generator-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <a href="/dashboard" class="logo">
+                    <i class="fas fa-lock"></i>
+                    Secure Password
+                </a>
+                <div class="nav-links">
+                    <a href="/dashboard"><i class="fas fa-chart-bar"></i> Dashboard</a>
+                    <a href="/passwords"><i class="fas fa-key"></i> Passwords</a>
+                    <a href="/generator" class="active"><i class="fas fa-magic"></i> Generator</a>
+                    <a href="/profile"><i class="fas fa-user"></i> Profile</a>
+                    <a href="/about"><i class="fas fa-info-circle"></i> About</a>
+                </div>
+                <div class="user-menu">
+                    <span id="user-email">user@example.com</span>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h1 class="page-title">Password Generator</h1>
+                <p class="page-subtitle">Create strong, unique passwords for all your accounts</p>
+            </div>
+
+            <!-- Generator -->
+            <div class="generator-container">
+                <!-- Settings -->
+                <div class="generator-settings">
+                    <h2 class="section-title">
+                        <i class="fas fa-sliders-h"></i>
+                        Password Settings
+                    </h2>
+
+                    <div class="setting-group">
+                        <div class="setting-label">
+                            <span>Password Length</span>
+                            <span class="setting-value" id="length-value">16</span>
+                        </div>
+                        <input type="range" class="slider" id="length-slider" min="8" max="32" value="16">
+                    </div>
+
+                    <div class="setting-group">
+                        <h3 class="section-title" style="font-size: 1.1rem; margin-bottom: 1rem;">
+                            Character Types
+                        </h3>
+                        <div class="checkbox-group">
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="uppercase" checked>
+                                <label for="uppercase">Uppercase Letters (A-Z)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="lowercase" checked>
+                                <label for="lowercase">Lowercase Letters (a-z)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="numbers" checked>
+                                <label for="numbers">Numbers (0-9)</label>
+                            </div>
+                            <div class="checkbox-item">
+                                <input type="checkbox" id="symbols" checked>
+                                <label for="symbols">Symbols (!@#$%^&*)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-primary" onclick="generatePassword()" style="width: 100%;">
+                        <i class="fas fa-sync-alt"></i> Generate New Password
+                    </button>
+                </div>
+
+                <!-- Preview -->
+                <div class="generator-preview">
+                    <h2 class="section-title">
+                        <i class="fas fa-eye"></i>
+                        Generated Password
+                    </h2>
+
+                    <div class="password-display">
+                        <div class="password-text" id="generated-password">Click Generate</div>
+                        <div class="strength-meter">
+                            <div class="strength-label">
+                                <span>Password Strength</span>
+                                <span id="strength-text">Very Strong</span>
+                            </div>
+                            <div class="strength-bar">
+                                <div class="strength-fill strength-very-strong" id="strength-bar"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="preview-actions">
+                        <button class="btn btn-secondary" onclick="copyPassword()">
+                            <i class="fas fa-copy"></i> Copy
+                        </button>
+                        <button class="btn btn-primary" onclick="savePassword()">
+                            <i class="fas fa-save"></i> Save
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        const API_BASE = window.location.origin;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            checkAuth();
+            generatePassword(); // Generate initial password
+        });
+
+        async function checkAuth() {
+            try {
+                const response = await fetch(`${API_BASE}/api/check-auth`, { credentials: 'include' });
+                const data = await response.json();
+                
+                if (!data.authenticated) {
+                    window.location.href = '/login';
+                } else {
+                    document.getElementById('user-email').textContent = data.email;
+                }
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Update length value display
+        document.getElementById('length-slider').addEventListener('input', function() {
+            document.getElementById('length-value').textContent = this.value;
+            generatePassword();
+        });
+
+        // Regenerate when settings change
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', generatePassword);
+        });
+
+        function generatePassword() {
+            const length = parseInt(document.getElementById('length-slider').value);
+            const uppercase = document.getElementById('uppercase').checked;
+            const lowercase = document.getElementById('lowercase').checked;
+            const numbers = document.getElementById('numbers').checked;
+            const symbols = document.getElementById('symbols').checked;
+
+            // Character sets
+            const upperChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const lowerChars = 'abcdefghijklmnopqrstuvwxyz';
+            const numberChars = '0123456789';
+            const symbolChars = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+
+            let chars = '';
+            if (uppercase) chars += upperChars;
+            if (lowercase) chars += lowerChars;
+            if (numbers) chars += numberChars;
+            if (symbols) chars += symbolChars;
+
+            // Ensure at least one character type is selected
+            if (chars === '') {
+                showNotification('Please select at least one character type', 'error');
+                return;
+            }
+
+            // Generate password
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+
+            // Ensure password contains at least one of each selected character type
+            if (uppercase && !/[A-Z]/.test(password)) {
+                password = password.slice(0, -1) + upperChars.charAt(Math.floor(Math.random() * upperChars.length));
+            }
+            if (lowercase && !/[a-z]/.test(password)) {
+                password = password.slice(0, -1) + lowerChars.charAt(Math.floor(Math.random() * lowerChars.length));
+            }
+            if (numbers && !/[0-9]/.test(password)) {
+                password = password.slice(0, -1) + numberChars.charAt(Math.floor(Math.random() * numberChars.length));
+            }
+            if (symbols && !/[!@#$%^&*()_+\-=\[\]{}|;:,.<>?]/.test(password)) {
+                password = password.slice(0, -1) + symbolChars.charAt(Math.floor(Math.random() * symbolChars.length));
+            }
+
+            document.getElementById('generated-password').textContent = password;
+            updateStrengthIndicator(password);
+        }
+
+        function updateStrengthIndicator(password) {
+            let strength = 'very-weak';
+            let score = 0;
+
+            // Length score
+            if (password.length >= 8) score += 1;
+            if (password.length >= 12) score += 1;
+            if (password.length >= 16) score += 1;
+
+            // Character variety score
+            if (/[A-Z]/.test(password)) score += 1;
+            if (/[a-z]/.test(password)) score += 1;
+            if (/[0-9]/.test(password)) score += 1;
+            if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+            // Determine strength
+            if (score >= 7) strength = 'very-strong';
+            else if (score >= 6) strength = 'strong';
+            else if (score >= 4) strength = 'moderate';
+            else if (score >= 2) strength = 'weak';
+            else strength = 'very-weak';
+
+            // Update display
+            const strengthText = document.getElementById('strength-text');
+            const strengthBar = document.getElementById('strength-bar');
+
+            strengthText.textContent = strength.replace('-', ' ').toUpperCase();
+            strengthBar.className = `strength-fill strength-${strength}`;
+        }
+
+        async function copyPassword() {
+            const password = document.getElementById('generated-password').textContent;
+            if (password === 'Click Generate') {
+                showNotification('Please generate a password first', 'error');
+                return;
+            }
+
+            try {
+                await navigator.clipboard.writeText(password);
+                showNotification('Password copied to clipboard!', 'success');
+            } catch (error) {
+                showNotification('Failed to copy password', 'error');
+            }
+        }
+
+        async function savePassword() {
+            const password = document.getElementById('generated-password').textContent;
+            if (password === 'Click Generate') {
+                showNotification('Please generate a password first', 'error');
+                return;
+            }
+
+            const site = prompt('Enter website/service name:');
+            if (!site) return;
+
+            const username = prompt('Enter username/email:');
+            if (!username) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/api/credentials`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        site: site,
+                        username: username,
+                        password: password,
+                        category: 'Generated'
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    showNotification('Password saved successfully!', 'success');
+                } else {
+                    showNotification('Failed to save password: ' + data.message, 'error');
+                }
+            } catch (error) {
+                showNotification('Error saving password: ' + error.message, 'error');
+            }
+        }
+
+        async function logout() {
+            try {
+                await fetch(`${API_BASE}/api/logout`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+                window.location.href = '/login';
+            } catch (error) {
+                window.location.href = '/login';
+            }
+        }
+    </script>
+</body>
+</html>
